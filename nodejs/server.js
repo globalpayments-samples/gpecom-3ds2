@@ -267,7 +267,9 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Serve root index.html only, not the rest of the project (server code, .env, logs)
-const indexHtml = fs.readFileSync(path.join(projectRoot, 'index.html'), 'utf8');
+// The Docker image only has the nodejs folder, so fall back to the page next to the server
+const rootPage = path.join(projectRoot, 'index.html');
+const indexHtml = fs.readFileSync(fs.existsSync(rootPage) ? rootPage : path.join(__dirname, 'index.html'), 'utf8');
 app.get(['/', '/index.html'], (req, res) => res.type('html').send(indexHtml));
 
 // ── API: Check Enrollment ──────────────────────────────────
